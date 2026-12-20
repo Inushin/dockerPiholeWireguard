@@ -1,0 +1,4 @@
+.env
+wireguard-config/
+etc-pihole/
+etc-dnsmasq.d/
