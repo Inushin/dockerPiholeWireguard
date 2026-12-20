@@ -1,48 +1,48 @@
 services:
-   wireguard:
-        image: linuxserver/wireguard
-        container_name: wireguard
-        cap_add:
-                - NET_ADMIN
-                - SYS_MODULE
-        env_file:
-                - $PWD/wireguard.env
-        volumes:
-                - /root/wireguard/config:/config
-                - /lib/modules:/lib/modules
-                - /usr/src:/usr/src
-        ports:
-                - 51820:51820/udp
-        dns:
-                - 172.20.0.7
-        sysctls:
-                - net.ipv4.conf.all.src_valid_mark=1
-        restart: unless-stopped
-        networks:
-                containers:
-                        ipv4_address: 172.20.0.5
-   pihole:
-        container_name: pihole
-        image: pihole/pihole:latest
-        expose:
-                - 53
-                - 67
-                - 80
-                - 443
-        env_file:
-                - $PWD/pihole.env
-        volumes:
-                - $PWD/etc-pihole/:/etc/pihole/
-                - $PWD/etc-dnsmasq.d/:/etc/dnsmasq.d/
-        cap_add:
-                - NET_ADMIN
-        restart: unless-stopped
-        networks:
-               containers:
-                       ipv4_address: 172.20.0.7
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls134
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    env_file:
+      - ./wireguard.env
+    volumes:
+      - ./wireguard-config:/config
+      - /lib/modules:/lib/modules:ro
+    ports:
+      - "51820:51820/udp"
+    dns:
+      - 172.20.0.7
+    sysctls:
+      net.ipv4.conf.all.src_valid_mark: "1"
+    restart: unless-stopped
+    networks:
+      containers:
+        ipv4_address: 172.20.0.5
+
+  pihole:
+    image: pihole/pihole:2026.11.0
+    expose:
+      - "53/tcp"
+      - "53/udp"
+      - "80/tcp"
+      - "443/tcp"
+    env_file:
+      - ./pihole.env
+    environment:
+      FTLCONF_webserver_api_password: ${PIHOLE_PASS:?Set PIHOLE_PASS in .env}
+      FTLCONF_dns_listeningMode: ALL
+      FTLCONF_misc_etc_dnsmasq_d: "true"
+    volumes:
+      - ./etc-pihole:/etc/pihole
+      - ./etc-dnsmasq.d:/etc/dnsmasq.d
+    restart: unless-stopped
+    networks:
+      containers:
+        ipv4_address: 172.20.0.7
 
 networks:
-   containers:
-        ipam:
-                config:
-                        - subnet: 172.20.0.0/24
+  containers:
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24

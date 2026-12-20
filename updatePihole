@@ -1,8 +1,7 @@
-# Stops and removes the pihole container
-docker compose rm -s -v -f pihole
+#!/usr/bin/env sh
+set -eu
 
-# Removes the pihole image
-docker rmi -f pihole/pihole
+cd "$(dirname "$0")"
 
-# Recreates docker-compose.yaml.
-docker compose up -d
+docker compose pull pihole
+docker compose up -d --no-deps pihole
